@@ -1,0 +1,28 @@
+# 8_class 全量 Random Forest（方案 A 五模型对比 · 传统 ML）
+# train/val/test 严格隔离：Scaler 仅在 train fit；选模仅用 validation；test 仅最终评估一次
+data:
+  feature_dir: outputs/features/dsp
+  train_csv: 8_class_train_features.csv
+  validation_csv: 8_class_validation_features.csv
+  test_csv: 8_class_test_features.csv
+  feature_prefix: feat_
+
+training:
+  metric_for_selection: macro_f1
+  refit_on_train_val: false
+  random_state: 42
+  n_jobs: -1
+
+models:
+  logistic_regression:
+    enabled: false
+  svm_linear:
+    enabled: false
+  svm_rbf:
+    enabled: false
+  random_forest:
+    enabled: true
+    n_estimators: 200
+    max_depth: null
+  knn:
+    enabled: false

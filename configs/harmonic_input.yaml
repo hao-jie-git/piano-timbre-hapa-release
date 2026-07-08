@@ -1,0 +1,44 @@
+project:
+  name: piano-timbre-hapa
+  seed: 42
+
+data:
+  dataset_name: ccmusic-database/pianos
+  dataset_config: eval
+  cache_dir: data/raw/hf_datasets_cache
+  image_size: 224
+  num_classes: 8
+
+pitch_zone:
+  pitch_format: auto
+  boundaries:
+    bass: [0, 27]
+    mid: [28, 59]
+    treble: [60, 87]
+
+harmonic_input:
+  enabled: true
+  mode: raw_masked_mask
+  sample_rate: 22050
+  n_mels: 224
+  n_frames: 224
+  fmin: 20.0
+  fmax: 8000.0
+  max_harmonics: 12
+  bandwidth_bins: 1.5
+  decay: 0.85
+  normalize_mask: true
+
+model:
+  name: hapa_lite
+  backbone_name: resnet18
+  pretrained: true
+  num_piano_classes: 8
+  num_zones: 3
+  embedding_dim: 512
+  grl_lambda: 1.0
+
+training:
+  device: auto
+  batch_size: 4
+  num_workers: 0

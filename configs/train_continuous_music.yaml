@@ -1,0 +1,52 @@
+project:
+  seed: 42
+
+data:
+  dataset_config: 8_class
+  cache_dir: data/raw/hf_datasets_cache
+  train_split: train
+  val_split: validation
+  image_size: 224
+  num_classes: 8
+
+audio:
+  sample_rate: 44100
+  n_fft: 2048
+  hop_length: 256
+  n_mels: 128
+  fmin: 20.0
+  fmax: 16000.0
+  note_window_seconds: 0.5
+
+training:
+  device: auto
+  batch_size: 16
+  num_workers: 0
+  epochs: 40
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  optimizer: adamw
+  scheduler: cosine
+  early_stopping_patience: 8
+  monitor_metric: val_macro_f1
+
+augmentation:
+  enabled: true
+  chord_prob: 0.35
+  env_aug_prob: 0.6
+
+loss:
+  name: focal
+  gamma: 2.0
+  use_class_weights: true
+
+model:
+  name: resnet18
+  num_classes: 8
+  pretrained: true
+  freeze_backbone: false
+  return_embedding: false
+
+paths:
+  checkpoint_dir: checkpoints/production/continuous_music_resnet18
+  experiment_dir: outputs/experiments

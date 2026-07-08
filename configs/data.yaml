@@ -1,0 +1,8 @@
+dataset:
+  hf_name: "ccmusic-database/pianos"
+  configs: ["8_class", "eval"]
+  splits: ["train", "validation", "test"]
+  cache_dir: "./data/raw/hf_datasets_cache"
+  hf_home: "./data/raw/hf_home"
+  output_summary_csv: "./outputs/tables/dataset_download_summary.csv"
+  output_summary_json: "./outputs/metrics/dataset_download_summary.json"

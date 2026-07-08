@@ -1,0 +1,45 @@
+# ── PyTorch ──────────────────────────────────────────────────────────────────
+# Install torch/torchvision/torchaudio FIRST for your platform (CPU or CUDA).
+# Example (CPU):
+#   pip install torch torchvision torchaudio
+# Example (CUDA 12.x):
+#   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
+torch>=2.2.0
+torchvision>=0.17.0
+torchaudio>=2.2.0
+
+# ── Core scientific stack ───────────────────────────────────────────────────
+numpy>=1.24.0
+pandas>=2.0.0
+scikit-learn>=1.3.0
+scipy>=1.11.0
+joblib>=1.3.0
+
+# ── Audio / signal processing ───────────────────────────────────────────────
+librosa>=0.10.0
+soundfile>=0.12.0
+imageio-ffmpeg>=0.4.9
+
+# ── Vision / plotting ───────────────────────────────────────────────────────
+Pillow>=10.0.0
+matplotlib>=3.7.0
+opencv-python>=4.8.0
+
+# ── Data & config ───────────────────────────────────────────────────────────
+PyYAML>=6.0
+python-dotenv>=1.0.0
+tqdm>=4.66.0
+datasets>=2.14.0
+huggingface_hub>=0.20.0
+
+# ── Backend API ─────────────────────────────────────────────────────────────
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.5.0
+python-multipart>=0.0.9
+
+# ── Optional: Streamlit demo (legacy, not required for web UI) ───────────────
+# streamlit>=1.32.0
+
+# ── Dev / install ───────────────────────────────────────────────────────────
+setuptools>=68.0.0

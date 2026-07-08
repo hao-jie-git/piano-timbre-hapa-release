@@ -1,0 +1,63 @@
+{
+  "dataset_name": "ccmusic-database/pianos",
+  "subset": "8_class",
+  "split": "train",
+  "classes": {
+    "0": {
+      "class_name": "PearlRiver",
+      "bass_score": 2.3299999237060547,
+      "mid_score": 2.5299999713897705,
+      "treble_score": 2.369999885559082,
+      "avg_score": 2.4100000858306885
+    },
+    "1": {
+      "class_name": "YoungChang",
+      "bass_score": 2.5299999713897705,
+      "mid_score": 2.630000114440918,
+      "treble_score": 2.9700000286102295,
+      "avg_score": 2.7100000381469727
+    },
+    "2": {
+      "class_name": "Steinway-T",
+      "bass_score": 3.5999999046325684,
+      "mid_score": 3.630000114440918,
+      "treble_score": 3.6700000762939453,
+      "avg_score": 3.630000114440918
+    },
+    "3": {
+      "class_name": "Hsinghai",
+      "bass_score": 3.4000000953674316,
+      "mid_score": 3.2699999809265137,
+      "treble_score": 3.200000047683716,
+      "avg_score": 3.2899999618530273
+    },
+    "4": {
+      "class_name": "Kawai",
+      "bass_score": 3.1700000762939453,
+      "mid_score": 2.5,
+      "treble_score": 2.930000066757202,
+      "avg_score": 2.869999885559082
+    },
+    "5": {
+      "class_name": "Steinway",
+      "bass_score": 4.230000019073486,
+      "mid_score": 3.6700000762939453,
+      "treble_score": 4.0,
+      "avg_score": 3.9700000286102295
+    },
+    "6": {
+      "class_name": "Kawai-G",
+      "bass_score": 3.369999885559082,
+      "mid_score": 2.9700000286102295,
+      "treble_score": 3.069999933242798,
+      "avg_score": 3.140000104904175
+    },
+    "7": {
+      "class_name": "Yamaha",
+      "bass_score": 3.2300000190734863,
+      "mid_score": 3.0299999713897705,
+      "treble_score": 3.1700000762939453,
+      "avg_score": 3.140000104904175
+    }
+  }
+}

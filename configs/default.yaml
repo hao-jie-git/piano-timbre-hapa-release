@@ -1,0 +1,88 @@
+project:
+  name: piano-timbre-hapa
+  seed: 42
+  output_dir: outputs
+  checkpoint_dir: checkpoints
+
+paths:
+  data_dir: data
+  raw_data_dir: data/raw
+  processed_data_dir: data/processed
+  feature_dir: data/features
+  output_dir: outputs
+  figure_dir: outputs/figures
+  log_dir: outputs/logs
+  metric_dir: outputs/metrics
+  table_dir: outputs/tables
+  checkpoint_dir: checkpoints
+
+data:
+  dataset_name: ccmusic-database/pianos
+  primary_deep_learning_subset: eval
+  primary_audio_subset: 8_class
+  cache_dir: data/raw/hf_datasets_cache
+  train_split: train
+  val_split: validation
+  test_split: test
+  image_size: 224
+  num_classes: 8
+  num_pitch_classes: 88
+  num_workers: 0
+  score_names:
+    - bass_score
+    - mid_score
+    - treble_score
+    - avg_score
+
+training:
+  device: auto
+  batch_size: 32
+  num_workers: 4
+  epochs: 30
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  optimizer: adamw
+  scheduler: reduce_on_plateau
+  early_stopping_patience: 8
+
+model:
+  backbone: squeezenet1_1
+  pretrained: true
+  full_finetune: true
+  num_classes: 8
+  return_embedding: true
+
+audio:
+  sample_rate: 22050
+  n_fft: 2048
+  hop_length: 512
+  n_mels: 128
+  window_seconds: 0.18
+  hop_seconds: 0.18
+  image_size: 224
+
+inference:
+  batch_size: 16
+  aggregation: confidence_weighted
+  min_confidence: null
+
+scoring:
+  method: class_probability_weighted
+  enabled: false
+
+pitch_zone:
+  pitch_format: auto
+  boundaries:
+    bass: [0, 27]
+    mid: [28, 59]
+    treble: [60, 87]
+  zone_names:
+    0: bass
+    1: mid
+    2: treble
+
+hapa:
+  enabled: false
+  use_zone_adversary: false
+  use_harmonic_mask: false
+  adversarial_lambda: 0.1

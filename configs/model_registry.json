@@ -1,0 +1,89 @@
+{
+  "recommended_model_id": "continuous_music",
+  "models": [
+    {
+      "model_id": "ml_rf_8class",
+      "display_name": "Random Forest（8_class）",
+      "model_type": "dsp_ml",
+      "checkpoint_path": "checkpoints/baselines/ml_rf_full/best_ml_model.joblib",
+      "config_path": "configs/ml_baselines.yaml",
+      "input_size": 0,
+      "num_classes": 8,
+      "recommended": false,
+      "usage": "8_class 音频级协议 · DSP + Random Forest",
+      "note": "传统机器学习基线，直接基于上传音频 DSP 特征识别。"
+    },
+    {
+      "model_id": "ml_svm_8class",
+      "display_name": "SVM-RBF（8_class）",
+      "model_type": "dsp_ml",
+      "checkpoint_path": "checkpoints/baselines/ml_svm_full/best_ml_model.joblib",
+      "config_path": "configs/ml_baselines.yaml",
+      "input_size": 0,
+      "num_classes": 8,
+      "recommended": false,
+      "usage": "8_class 音频级协议 · DSP + SVM-RBF",
+      "note": "传统机器学习基线，直接基于上传音频 DSP 特征识别。"
+    },
+    {
+      "model_id": "squeezenet_eval",
+      "display_name": "SqueezeNet（eval）",
+      "model_type": "cnn",
+      "checkpoint_path": "checkpoints/production/cnn_squeezenet_eval/best_model.pth",
+      "config_path": "configs/train_squeezenet.yaml",
+      "input_size": 224,
+      "num_classes": 8,
+      "recommended": false,
+      "usage": "eval 切片级协议 · 轻量 CNN",
+      "note": "上传音频转 Mel 后由 SqueezeNet 分类。"
+    },
+    {
+      "model_id": "resnet18_eval",
+      "display_name": "ResNet18（eval）",
+      "model_type": "cnn",
+      "checkpoint_path": "checkpoints/baselines/resnet18/best_model.pth",
+      "config_path": "configs/train_resnet18.yaml",
+      "input_size": 224,
+      "num_classes": 8,
+      "recommended": false,
+      "usage": "eval 切片级协议 · ResNet18",
+      "note": "上传音频转 Mel 后由 ResNet18 分类。"
+    },
+    {
+      "model_id": "hapa_best",
+      "display_name": "HAPA（eval）",
+      "model_type": "hapa",
+      "checkpoint_path": "checkpoints/production/hapa_best/best_model.pth",
+      "config_path": "configs/hapa/hapa_best.yaml",
+      "input_size": 224,
+      "num_classes": 8,
+      "recommended": false,
+      "usage": "eval 切片级协议 · 谐波对齐 + 音区对抗",
+      "note": "HAPA-full 最优单模型（hapa_a_0023 3c refit）。"
+    },
+    {
+      "model_id": "hapa_ensemble_top5",
+      "display_name": "HAPA 去重 Top-5 集成",
+      "model_type": "hapa_ensemble",
+      "checkpoint_path": "configs/hapa_ensemble_top5.yaml",
+      "config_path": "configs/hapa_ensemble_top5.yaml",
+      "input_size": 224,
+      "num_classes": 8,
+      "recommended": false,
+      "usage": "eval 切片级协议 · 五个去重 HAPA 权重多数投票",
+      "note": "成员：hapa_a_0023 / a_0017 / b_0017 / a_0025 / b_0020；eval test 2 errors。"
+    },
+    {
+      "model_id": "continuous_music",
+      "display_name": "连续乐曲识别 (ResNet18)",
+      "model_type": "continuous_music",
+      "checkpoint_path": "checkpoints/production/continuous_music_resnet18/best_model.pth",
+      "config_path": "checkpoints/production/continuous_music_resnet18/config_resolved.yaml",
+      "input_size": 224,
+      "num_classes": 8,
+      "recommended": true,
+      "usage": "连续乐曲 · onset 音符切分 + canonical Mel + 加权投票",
+      "note": "基于 8_class 原始音频训练，对齐训练/推理特征管线；适合上传连续演奏录音。"
+    }
+  ]
+}

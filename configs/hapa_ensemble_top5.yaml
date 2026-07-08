@@ -1,0 +1,22 @@
+# Dedup top-5 HAPA ensemble (majority vote on eval validation predictions).
+# Selected by val Macro-F1 with unique validation prediction signatures.
+model:
+  name: hapa_ensemble_top5
+  num_piano_classes: 8
+  vote: majority
+members:
+  - trial_id: hapa_a_0023
+    config: configs/hapa/hapa_a_0023.yaml
+    checkpoint: checkpoints/baselines/hapa_search/a/hapa_a_0023/best_model.pth
+  - trial_id: hapa_a_0017
+    config: configs/hapa/hapa_a_0017.yaml
+    checkpoint: checkpoints/baselines/hapa_search/a/hapa_a_0017/best_model.pth
+  - trial_id: hapa_b_0017
+    config: configs/hapa/hapa_b_0017.yaml
+    checkpoint: checkpoints/baselines/hapa_search/b/hapa_b_0017/best_model.pth
+  - trial_id: hapa_a_0025
+    config: configs/hapa/hapa_a_0025.yaml
+    checkpoint: checkpoints/baselines/hapa_search/a/hapa_a_0025/best_model.pth
+  - trial_id: hapa_b_0020
+    config: configs/hapa/hapa_b_0020.yaml
+    checkpoint: checkpoints/baselines/hapa_search/b/hapa_b_0020/best_model.pth

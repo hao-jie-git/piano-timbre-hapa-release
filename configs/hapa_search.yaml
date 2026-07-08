@@ -1,0 +1,61 @@
+# HAPA 三阶段超参数搜索配置（配套 scripts/run_hapa_search.py）
+# 方案说明见 HAPA_SEARCH_PLAN.md。所有 trial 继承 configs/hapa_full.yaml 的物理/结构默认，
+# 仅覆盖此处列出的可搜/固定项。选参只用 validation，test 全程不碰。
+
+search:
+  seed: 42
+  dataset_config: eval          # 方案 A：HAPA 用 eval 的 Mel 切片
+  base_config: configs/hapa_full.yaml
+  metric: val_macro_f1          # 选参与选优口径
+  device: cuda
+  keep_top_k_weights: 3         # 每阶段仅保留验证最优的前 k 个权重，其余删除（曲线/指标/配置全留）
+  output_root: reports/final/hapa_search
+  trial_ckpt_root: checkpoints/baselines/hapa_search
+  best_model_dir: checkpoints/production/hapa_best
+
+# 所有 OFAT 偏移都相对该 base（也是 3c 复训前的公共默认）
+base:
+  backbone_name: resnet18
+  pretrained: true
+  embedding_dim: 512
+  input_mode: mel_harmonic
+  use_zone_adversary: true
+  piano_loss: focal
+  harmonic_mode: soft_attention
+  harmonic_mask_strength: 0.5
+  num_harmonics: 8
+  lambda_adv: 0.01
+  warmup: none
+  grl_lambda: 1.0
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  batch_size: 16
+  gamma: 2.0
+  epochs: 30
+  early_stopping_patience: 8
+
+# ---------- 阶段 3a 粗搜（36 全因子 + 4 OFAT = 40） ----------
+stage_a:
+  core_factorial:               # 3 × 4 × 3 = 36
+    harmonic_mode: [soft_attention, residual_attention, two_channel_input]
+    lambda_adv: [0.0, 0.01, 0.03, 0.1]
+    num_harmonics: [4, 8, 12]
+  ofat:                         # 在 base cell 上各改一个旋钮（strength/warmup 首看敏感度）
+    - {harmonic_mask_strength: 0.1}
+    - {harmonic_mask_strength: 1.0}
+    - {warmup: linear_5epoch}
+    - {warmup: linear_10epoch}
+
+# ---------- 阶段 3b 精搜（围绕 3a 最优 C* 做 OFAT，恰好 20） ----------
+# 固定 mode*/num_harmonics*=3a最优；下列各轴相对 C* 逐一改动。
+stage_b:
+  n_trials: 20
+  lambda_adv_multipliers: [0.3, 0.6, 1.0, 1.7, 3.0]   # 围绕 λ* 对数细分（=λ* 的组去重后补邻近点）
+  strength_offsets: [-0.2, -0.1, 0.1, 0.2]            # 围绕 s*，裁剪到 [0,1]
+  # 若 mode*=two_channel_input（strength no-op），strength 轴自动改投到下列 num_harmonics 邻域：
+  num_harmonics_fallback: [3, 6, 10, 16]
+  warmup: [none, linear_5epoch, linear_10epoch]
+  learning_rate: [0.00005, 0.0002]
+  weight_decay: [0.00001, 0.0003]
+  gamma: [1.5, 3.0]
+  grl_lambda: [0.5, 2.0]
