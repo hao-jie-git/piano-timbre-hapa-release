@@ -1,13 +1,95 @@
 # Piano Timbre HAPA — 钢琴音色识别系统
 
-基于 **HAPA（Harmonic-Aligned Pitch-Zone Adversarial Network）** 的 8 类钢琴品牌音色识别项目，包含：
+基于 **HAPA（Harmonic-Aligned Pitch-Zone Adversarial Network）** 的 8 类钢琴品牌音色识别项目。
 
-- **深度学习核心库**（谐波对齐输入 + 音区对抗 + Focal Loss）
-- **训练脚本**（CNN / HAPA / 传统 ML / 连续乐曲）
-- **FastAPI 后端 + React 前端** 原型平台
-- **预训练模型权重**（HAPA 最优单模型、Top-5 集成、ResNet18、SqueezeNet、ML 基线等）
+**仓库地址**：https://github.com/hao-jie-git/piano-timbre-hapa-release
 
-数据集来源：[ccmusic-database/pianos](https://huggingface.co/datasets/ccmusic-database/pianos)（CCMusic 钢琴音质数据集）。
+---
+
+## 资源位置一览
+
+克隆仓库后，各关键资源的位置如下：
+
+| 资源 | 路径 | 是否随仓库提交 | 获取方式 |
+|---|---|---|---|
+| **模型权重** | `checkpoints/` | ✅ 是（Git LFS） | `git lfs pull` |
+| **原始数据集** | `data/raw/hf_datasets_cache/` | ❌ 否 | 见下方「下载数据集」 |
+| **音色评分表** | `data/processed/piano_score_table.json` | ✅ 是 | 直接使用 |
+| **拼接连续乐曲（8 首）** | `runtime/test_audio/synthetic/` | ✅ 是 | 直接使用，或脚本重新生成 |
+| **后端代码** | `apps/api/` | ✅ 是 | 见下方「启动后端」 |
+| **前端代码** | `apps/web/` | ✅ 是 | 见下方「启动前端」 |
+| **训练 / 评估脚本** | `scripts/` | ✅ 是 | 从项目根目录运行 |
+| **核心 Python 包** | `src/piano_timbre_hapa/` | ✅ 是 | `pip install -e .` |
+
+### 模型权重（`checkpoints/`）
+
+| 路径 | 说明 |
+|---|---|
+| `checkpoints/production/hapa_best/best_model.pth` | HAPA-full 最优单模型 |
+| `checkpoints/production/cnn_squeezenet_eval/best_model.pth` | SqueezeNet |
+| `checkpoints/production/continuous_music_resnet18/best_model.pth` | 连续乐曲识别模型 |
+| `checkpoints/baselines/resnet18/best_model.pth` | ResNet18 参照 |
+| `checkpoints/baselines/ml_rf_full/best_ml_model.joblib` | Random Forest |
+| `checkpoints/baselines/ml_svm_full/best_ml_model.joblib` | SVM-RBF |
+| `checkpoints/baselines/hapa_search/a|b/hapa_*/best_model.pth` | Top-5 集成成员（5 个） |
+
+完整清单与 UI 映射见 `configs/model_registry.json`。
+
+> **注意**：克隆后必须执行 `git lfs pull`，否则 `.pth` 文件只是 LFS 指针，模型无法加载。
+
+### 数据集（需自行下载）
+
+原始数据集 **不随仓库提交**（体积大、受 CCMusic 条款约束）。下载后缓存到：
+
+```
+data/raw/hf_datasets_cache/ccmusic-database___pianos/
+├── 8_class/      # 音频级协议（531 train / 68 val / 69 test）
+└── eval/         # 切片级协议（14678 train / 1835 val / 1839 test）
+```
+
+下载命令（需联网）：
+
+```bash
+python scripts/download_dataset.py
+```
+
+数据来源：[ccmusic-database/pianos](https://huggingface.co/datasets/ccmusic-database/pianos)（CCMusic 钢琴音质数据集）。
+
+可选：在 `.env` 中设置 `HF_TOKEN=...` 可加速 Hugging Face 下载。
+
+### 拼接连续乐曲（已提交）
+
+仓库已包含 8 首由 8_class 同音源单音拼接而成的测试曲，用于连续乐曲识别验证：
+
+```
+runtime/test_audio/synthetic/
+├── synthetic_pearlriver.wav
+├── synthetic_youngchang.wav
+├── synthetic_steinway_t.wav
+├── synthetic_hsinghai.wav
+├── synthetic_kawai.wav
+├── synthetic_steinway.wav
+├── synthetic_kawai_g.wav
+└── synthetic_yamaha.wav
+```
+
+重新生成或验证（需先下载 8_class 数据集 + 拉取 continuous_music 权重）：
+
+```bash
+python scripts/validate_continuous_music.py
+```
+
+报告输出到 `runtime/reports/continuous_music/eval_report.md`。
+
+### 前后端代码位置与启动
+
+| 组件 | 代码位置 | 启动命令 | 默认地址 |
+|---|---|---|---|
+| **后端 API** | `apps/api/`（入口 `apps/api/main.py`） | `python -m apps.api.main` | http://127.0.0.1:8000 |
+| **前端 Web** | `apps/web/`（入口 `apps/web/src/main.tsx`） | `cd apps/web && npm run dev` | http://localhost:5173 |
+| **API 文档** | — | 后端启动后访问 | http://127.0.0.1:8000/docs |
+
+前后端需同时运行。前端通过 `VITE_API_BASE_URL`（见 `.env.example`）连接后端。
 
 ---
 
@@ -16,17 +98,20 @@
 ```
 .
 ├── apps/
-│   ├── api/          # FastAPI 后端（推理、可视化、评分、报告）
-│   └── web/          # React + Vite 前端
-├── src/
-│   └── piano_timbre_hapa/   # 核心 Python 包（数据、模型、训练、推理）
-├── scripts/          # 训练与评估脚本
-├── configs/          # 训练配置与模型注册表
-├── checkpoints/      # 预训练权重（Git LFS）
+│   ├── api/              # FastAPI 后端
+│   └── web/              # React + Vite 前端
+├── src/piano_timbre_hapa/  # 核心 Python 包
+├── scripts/              # 训练、评估、下载、验证脚本
+├── configs/              # 训练配置与 model_registry.json
+├── checkpoints/          # 预训练权重（Git LFS）
 ├── data/
-│   ├── raw/          # 数据集缓存目录（需自行下载）
-│   └── processed/    # 音色评分表等静态资源
-└── runtime/          # 上传文件、历史记录、导出报告（运行时生成）
+│   ├── raw/              # 数据集缓存（download_dataset.py 下载）
+│   └── processed/        # 音色评分表
+└── runtime/
+    ├── test_audio/synthetic/  # 8 首拼接连续乐曲
+    ├── uploads/          # 用户上传（运行时）
+    ├── history/          # 分析历史（运行时）
+    └── reports/          # 导出报告（运行时）
 ```
 
 ---
@@ -74,13 +159,13 @@ pip install -e .
 
 > **GPU 用户**：请先到 [PyTorch 官网](https://pytorch.org/get-started/locally/) 安装对应 CUDA 版本的 `torch` / `torchvision` / `torchaudio`，再执行 `pip install -r requirements.txt`。
 
-### 3. 下载数据集
+### 3. 下载数据集（训练 / 完整复现需要）
 
 ```bash
 python scripts/download_dataset.py
 ```
 
-数据将缓存到 `data/raw/hf_datasets_cache/`。首次下载需联网，体积较大。
+仅运行 Web 推理平台时，**可不下载数据集**（权重 + 评分表已足够上传音频推理）。
 
 ### 4. 环境检查
 
@@ -98,9 +183,6 @@ copy .env.example .env        # Windows
 python -m apps.api.main
 ```
 
-默认地址：`http://127.0.0.1:8000`  
-API 文档：`http://127.0.0.1:8000/docs`
-
 ### 6. 启动前端
 
 ```bash
@@ -108,8 +190,6 @@ cd apps/web
 npm install
 npm run dev
 ```
-
-默认地址：`http://localhost:5173`
 
 ---
 
@@ -127,71 +207,37 @@ npm run dev
 | `ml_svm_8class` | SVM-RBF（8_class 音频级） |
 | `continuous_music` | 连续乐曲音符级识别（ResNet18） |
 
-权重路径均在 `checkpoints/` 下，已通过 Git LFS 管理。
-
 ---
 
-## 训练
+## 训练与评估
 
-所有训练脚本从项目根目录运行。
-
-### 下载数据（如未下载）
+所有脚本从**项目根目录**运行。训练前需先 `python scripts/download_dataset.py`。
 
 ```bash
-python scripts/download_dataset.py
-```
-
-### CNN 基线（ResNet18 / SqueezeNet 等）
-
-```bash
+# CNN 基线
 python scripts/train_cnn.py --config configs/train_resnet18.yaml
-python scripts/train_cnn.py --config configs/train_squeezenet.yaml
-```
 
-### HAPA-full
-
-```bash
+# HAPA-full
 python scripts/train_hapa_full.py --config configs/hapa_full.yaml
-```
 
-### HAPA-lite（仅音区对抗）
-
-```bash
-python scripts/train_hapa_lite.py --config configs/hapa_lite.yaml
-```
-
-### HAPA 超参数搜索（40 + 20 阶段）
-
-```bash
+# HAPA 超参数搜索
 python scripts/run_hapa_search.py --config configs/hapa_search.yaml
-```
 
-### 传统 ML 基线（8_class DSP 特征）
-
-```bash
+# 传统 ML（8_class DSP 特征）
 python scripts/extract_dsp_features.py
 python scripts/train_ml_baselines.py --config configs/ml_rf_full.yaml
-python scripts/train_ml_baselines.py --config configs/ml_svm_full.yaml
-```
 
-### 连续乐曲模型
-
-```bash
+# 连续乐曲模型
 python scripts/train_continuous_music.py --config configs/train_continuous_music.yaml
-```
 
-### 评估
-
-```bash
+# 评估
 python scripts/evaluate_hapa_full.py --config configs/hapa/hapa_best.yaml --checkpoint checkpoints/production/hapa_best/best_model.pth
-python scripts/evaluate_cnn.py --config configs/train_resnet18.yaml --checkpoint checkpoints/baselines/resnet18/best_model.pth
-python scripts/evaluate_ml_baseline.py --config configs/ml_rf_full.yaml
-```
 
-### 单文件音频推理（CLI）
-
-```bash
+# 单文件推理
 python scripts/predict_audio.py --audio path/to/note.wav --model hapa_best
+
+# 连续乐曲验证（8 首拼接曲 8/8）
+python scripts/validate_continuous_music.py
 ```
 
 ---
@@ -201,7 +247,7 @@ python scripts/predict_audio.py --audio path/to/note.wav --model hapa_best
 - 音频上传与波形 / Mel / MFCC 可视化
 - 多模型推理（HAPA、集成、CNN、ML、连续乐曲）
 - Top-3 候选概率与 HAPA 机制解释
-- 概率加权音色评分（基于 `data/processed/piano_score_table.json`）
+- 概率加权音色评分
 - 批量分析与报告导出
 
 ---
@@ -212,21 +258,27 @@ python scripts/predict_audio.py --audio path/to/note.wav --model hapa_best
 
 1. **谐波对齐输入**：由钢琴键位索引（0–87）计算 f₀ 与谐波掩膜，构造三通道 Mel 输入  
    `X = [Mel, Mel + α·(Mel⊙Mask), Mask]`，最优配置 `α=0.5, K=8`
-2. **音区对抗分支**：GRL + 低/中/高音区辅助分类，降低音区捷径依赖
-3. **Focal Loss**：品牌 8 类主分类；音区分支为加权交叉熵（`λ_adv=0.1`）
+2. **音区对抗分支**：GRL + 低/中/高音区辅助分类
+3. **Focal Loss**：品牌 8 类主分类（`λ_adv=0.1`）
 
 ---
 
 ## 常见问题
 
 **Q: `git clone` 后模型无法加载？**  
-A: 执行 `git lfs pull` 确保 `.pth` 文件完整下载（非 LFS 指针）。
+A: 执行 `git lfs pull`。若文件只有 100 多字节，说明 LFS 未拉取完整。
 
 **Q: 前端连不上后端？**  
-A: 确认后端已启动，且 `apps/web/.env` 或根目录 `.env` 中 `VITE_API_BASE_URL=http://127.0.0.1:8000`。
+A: 确认后端已启动；检查 `.env` 中 `VITE_API_BASE_URL=http://127.0.0.1:8000`。
 
 **Q: 数据集在哪里？**  
-A: 运行 `scripts/download_dataset.py`，不会随仓库提交。
+A: 不在仓库内。运行 `python scripts/download_dataset.py` 下载到 `data/raw/hf_datasets_cache/`。
+
+**Q: 拼接连续乐曲在哪里？**  
+A: 已在 `runtime/test_audio/synthetic/`。也可运行 `python scripts/validate_continuous_music.py` 重新生成。
+
+**Q: 不下载数据集能做什么？**  
+A: 可启动 Web 平台，上传自己的音频做 HAPA / 集成 / ML 推理；训练与完整实验复现需下载数据集。
 
 ---
 

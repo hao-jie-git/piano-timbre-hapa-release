@@ -1,10 +1,17 @@
 # Checkpoints
 
-所有模型权重统一存放在此目录，分为两层：
+所有预训练模型权重存放在此目录，通过 **Git LFS** 随仓库提交。
 
-- **`production/`** — 当前 UI / 主报告使用的模型（4 套）
-- **`baselines/`** — 对比实验与论文 backbone
+克隆后请执行：
 
-详见根目录 **`INDEX.md`** 第二部分模型说明，以及 **`configs/model_registry.json`**。
+```bash
+git lfs install
+git lfs pull
+```
 
-权重文件不入 Git（见 `.gitignore`）。
+## 目录说明
+
+- **`production/`** — 主模型（HAPA best、SqueezeNet、连续乐曲）
+- **`baselines/`** — 对照模型（ResNet18、ML 基线、HAPA 搜索候选 / 集成成员）
+
+完整清单见根目录 `configs/model_registry.json`。
