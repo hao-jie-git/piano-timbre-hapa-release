@@ -45,7 +45,7 @@
 ### 1. 克隆仓库并拉取权重
 
 ```bash
-git clone https://github.com/<your-org>/piano-timbre-hapa-release.git
+git clone https://github.com/hao-jie-git/piano-timbre-hapa-release.git
 cd piano-timbre-hapa-release
 git lfs install
 git lfs pull
